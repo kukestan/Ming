@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import random
+import shutil
 import tkinter as tk
 from pathlib import Path
 from tkinter import font as tkfont
@@ -50,8 +51,15 @@ class MingGameApp(tk.Tk):
         self.handoff = False
         self.ai_scheduled = False
         self.ai_after_id: str | None = None
-        app_data = Path(os.environ.get("APPDATA", Path.home()))
-        self.save_path = app_data / "MingOfficial" / "save.json"
+        project_root = Path(__file__).resolve().parent.parent
+        self.save_path = project_root / "saves" / "save.json"
+        legacy_save_path = Path(os.environ.get("APPDATA", Path.home())) / "MingOfficial" / "save.json"
+        if not self.save_path.exists() and legacy_save_path.exists():
+            try:
+                self.save_path.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(legacy_save_path, self.save_path)
+            except OSError:
+                pass
         self.human_count = tk.IntVar(value=1)
         self.total_count = tk.IntVar(value=2)
         self.start_province = tk.StringVar(value="四川")
